@@ -1,0 +1,45 @@
+plugins { id 'com.android.application' }
+
+def ksFile = file(System.getenv('KEYSTORE_PATH') ?: '../keys/midad-release.jks')
+def ksStorePass = System.getenv('KEYSTORE_PASSWORD') ?: 'midad2026'
+def ksKeyAlias = System.getenv('KEY_ALIAS') ?: 'midad'
+def ksKeyPass = System.getenv('KEY_PASSWORD') ?: ksStorePass
+
+android {
+    namespace 'com.midad.shell'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'com.midad.app.tasbih'
+        minSdk 24
+        targetSdk 34
+        versionCode 1
+        versionName '1.0'
+        resValue "string", "app_name", "سبحة"
+    }
+
+    signingConfigs {
+        release {
+            if (ksFile.exists()) {
+                storeFile ksFile
+                storePassword ksStorePass
+                keyAlias ksKeyAlias
+                keyPassword ksKeyPass
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            shrinkResources false
+            signingConfig ksFile.exists() ? signingConfigs.release : signingConfigs.debug
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    lint { abortOnError false }
+}
