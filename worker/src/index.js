@@ -1,4 +1,5 @@
-const REPO = "mostafamohammedkadry-dot/midad-build";
+const BUILD_REPO = "mostafamohammedkadry-dot/midad-build";
+const JOBS_REPO = "mostafamohammedkadry-dot/midad-jobs";
 const GH = "https://api.github.com";
 
 function ghHeaders(env) {
@@ -55,7 +56,7 @@ export default {
           .slice(0, 24) || "app" + id.slice(1, 7);
       const payload = { name, slug, html, app_id: "com.midad.app." + slug };
 
-      const put = await fetch(`${GH}/repos/${REPO}/contents/jobs/${id}.json`, {
+      const put = await fetch(`${GH}/repos/${JOBS_REPO}/contents/jobs/${id}.json`, {
         method: "PUT",
         headers: ghHeaders(env),
         body: JSON.stringify({ message: `job ${id}`, content: b64(JSON.stringify(payload)) }),
@@ -63,7 +64,7 @@ export default {
       if (!put.ok) {
         return json({ error: "commit_failed", status: put.status, detail: (await put.text()).slice(0, 300) }, 502);
       }
-      const disp = await fetch(`${GH}/repos/${REPO}/actions/workflows/build-apk.yml/dispatches`, {
+      const disp = await fetch(`${GH}/repos/${BUILD_REPO}/actions/workflows/build-apk.yml/dispatches`, {
         method: "POST",
         headers: ghHeaders(env),
         body: JSON.stringify({ ref: "main", inputs: { job: id } }),
@@ -77,7 +78,7 @@ export default {
     const m = url.pathname.match(/^\/status\/([a-z0-9]+)$/);
     if (m) {
       const id = m[1];
-      const rel = await fetch(`${GH}/repos/${REPO}/releases/tags/${id}`, { headers: ghHeaders(env) });
+      const rel = await fetch(`${GH}/repos/${BUILD_REPO}/releases/tags/${id}`, { headers: ghHeaders(env) });
       if (rel.ok) {
         const data = await rel.json();
         const asset = (data.assets || []).find((a) => a.name.endsWith(".apk"));
@@ -91,7 +92,7 @@ export default {
           });
         }
       }
-      const runs = await fetch(`${GH}/repos/${REPO}/actions/runs?per_page=1`, { headers: ghHeaders(env) });
+      const runs = await fetch(`${GH}/repos/${BUILD_REPO}/actions/runs?per_page=1`, { headers: ghHeaders(env) });
       if (runs.ok) {
         const d = await runs.json();
         const run = (d.workflow_runs || [])[0];
