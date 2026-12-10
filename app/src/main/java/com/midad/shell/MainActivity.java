@@ -45,7 +45,12 @@ public class MainActivity extends Activity {
         s.setJavaScriptCanOpenWindowsAutomatically(true);
         s.setLoadWithOverviewMode(true);
         s.setUseWideViewPort(true);
-        web.setWebViewClient(new WebViewClient());
+        web.setWebViewClient(new WebViewClient() {
+            @Override
+            public void onPageFinished(WebView view, String url) {
+                view.evaluateJavascript(readAsset("midad-ui.js"), null);
+            }
+        });
         web.setWebChromeClient(new WebChromeClient());
         web.setBackgroundColor(Color.parseColor("#0B0F19"));
         web.addJavascriptInterface(new Bridge(), "MidadShell");
@@ -110,6 +115,8 @@ public class MainActivity extends Activity {
                     o.put("app_id", APP_ID);
                     o.put("app_name", APP_NAME);
                     o.put("text", text);
+                    File vf0 = new File(getFilesDir(), "doc.version");
+                    o.put("version", vf0.exists() ? String.valueOf(readFile(vf0)) : "");
                     byte[] payload = o.toString().getBytes(StandardCharsets.UTF_8);
                     HttpURLConnection c = (HttpURLConnection) new URL(BASE + "/report").openConnection();
                     c.setRequestMethod("POST");
