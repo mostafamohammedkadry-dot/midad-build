@@ -1,1 +1,56 @@
-<!doctype html><html dir="rtl" lang="ar"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>سبحة</title><style>body{background:#0B0F19;color:#E5E7EB;font-family:sans-serif;text-align:center;margin:0;padding:24px}h1{font-size:22px}#c{font-size:88px;margin:24px 0;color:#22D3A6}button{font-size:20px;padding:18px 40px;border-radius:999px;border:0;background:#22D3A6;color:#062018;font-weight:700}small{display:block;margin-top:18px;color:#94A3B8}</style></head><body><h1>سبحة</h1><div id="c">0</div><button onclick="n++;(document.getElementById('c').textContent=n)">سبّح</button><small>اضغط للتسبيح</small><script>let n=0;</script></body></html>
+<!doctype html><html dir="rtl" lang="ar"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>ساعة إيقاف</title>
+<style>body{background:#0B0F19;color:#E5E7EB;font-family:sans-serif;text-align:center;margin:0;padding:30px}
+#t{font-size:64px;font-variant-numeric:tabular-nums;color:#22D3A6;margin:40px 0}
+button{font-size:18px;padding:14px 28px;border-radius:14px;border:0;margin:6px;background:#22D3A6;color:#062018;font-weight:700}
+button.alt{background:#334155;color:#E5E7EB}</style></head><body>
+<h1>ساعة إيقاف</h1><div id="t">00:00.0</div>
+<button id="s" onclick="toggle()">تشغيل</button><button class="alt" onclick="reset()">تصفير</button>
+<script>let ms=0,run=null;
+function paint(){const m=String(Math.floor(ms/60000)).padStart(2,'0'),s=String(Math.floor(ms/1000)%60).padStart(2,'0'),d=Math.floor(ms/100)%10;document.getElementById('t').textContent=m+':'+s+'.'+d;}
+function toggle(){const b=document.getElementById('s');if(run){clearInterval(run);run=null;b.textContent='تشغيل';}else{const t0=Date.now()-ms;run=setInterval(()=>{ms=Date.now()-t0;paint();},100);b.textContent='إيقاف';}}
+function reset(){clearInterval(run);run=null;ms=0;paint();document.getElementById('s').textContent='تشغيل';}
+paint();</script>
+<div id="midad-report-wrap" style="position:fixed;left:10px;bottom:10px;z-index:2147483647;font-family:system-ui,sans-serif">
+  <button id="midad-report-btn" type="button" style="border:0;border-radius:999px;padding:7px 12px;font-size:12px;background:rgba(15,23,42,.82);color:#E5E7EB;box-shadow:0 2px 8px rgba(0,0,0,.35)">&#9888; بلّغ عن مشكلة</button>
+  <div id="midad-report-box" style="display:none;margin-top:8px;background:#0F172A;border:1px solid #334155;border-radius:12px;padding:10px;width:min(78vw,300px);direction:rtl">
+    <div style="color:#E5E7EB;font-size:13px;margin-bottom:6px">إيه المشكلة؟</div>
+    <textarea id="midad-report-text" rows="3" style="width:100%;box-sizing:border-box;border-radius:8px;border:1px solid #334155;background:#111827;color:#E5E7EB;font-size:14px;padding:8px"></textarea>
+    <div style="display:flex;gap:8px;margin-top:8px">
+      <button id="midad-report-send" type="button" style="flex:1;border:0;border-radius:8px;padding:8px;background:#22D3A6;color:#062018;font-weight:700;font-size:13px">إرسال</button>
+      <button id="midad-report-cancel" type="button" style="border:0;border-radius:8px;padding:8px 10px;background:#334155;color:#E5E7EB;font-size:13px">إلغاء</button>
+    </div>
+    <div id="midad-report-ok" style="display:none;color:#22D3A6;font-size:12px;margin-top:6px">تم الإرسال، شكرًا</div>
+  </div>
+</div>
+<div id="midad-update-bar" style="display:none;position:fixed;top:0;left:0;right:0;z-index:2147483646;background:#22D3A6;color:#062018;font-family:system-ui,sans-serif;font-size:13px;padding:9px 12px;text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.3);direction:rtl">
+  <span>في تحديث جديد</span>
+  <button id="midad-update-apply" type="button" style="margin-inline-start:8px;border:0;border-radius:999px;padding:5px 14px;background:#062018;color:#22D3A6;font-weight:700;font-size:13px">حدّث</button>
+  <button id="midad-update-close" type="button" style="margin-inline-start:4px;border:0;background:transparent;color:#062018;font-size:15px">&times;</button>
+</div>
+<script>
+window.__midadUpdateReady=function(){
+  var bar=document.getElementById('midad-update-bar');
+  if(!bar)return;
+  bar.style.display='block';
+  document.getElementById('midad-update-apply').onclick=function(){
+    if(window.MidadShell&&window.MidadShell.applyUpdate){window.MidadShell.applyUpdate();}
+  };
+  document.getElementById('midad-update-close').onclick=function(){bar.style.display='none';};
+};
+(function(){
+  var btn=document.getElementById('midad-report-btn'),box=document.getElementById('midad-report-box'),
+      ta=document.getElementById('midad-report-text'),ok=document.getElementById('midad-report-ok');
+  if(!btn)return;
+  btn.addEventListener('click',function(){box.style.display=box.style.display==='none'?'block':'none';});
+  document.getElementById('midad-report-cancel').addEventListener('click',function(){box.style.display='none';});
+  document.getElementById('midad-report-send').addEventListener('click',function(){
+    var t=(ta.value||'').trim();
+    if(t.length<3){ta.focus();return;}
+    if(window.MidadShell&&window.MidadShell.report){window.MidadShell.report(t);}
+    ta.value='';ok.style.display='block';
+    setTimeout(function(){box.style.display='none';ok.style.display='none';},1500);
+  });
+})();
+</script>
+</body></html>

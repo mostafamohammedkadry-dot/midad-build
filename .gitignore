@@ -4,3 +4,4 @@ build/
 local.properties
 keys/
 jobs/
+app/src/main/java/com/midad/shell/MainActivity.java
